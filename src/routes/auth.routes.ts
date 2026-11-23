@@ -3,7 +3,7 @@ import { AuthController } from "../controllers/AuthController";
 import { AuthMiddleware } from "../middlewares/authMiddleware";
 import { permissionMiddleware } from "@/middlewares/permission.middleware";
 import { validate } from "@/middlewares/validate.middleware";
-import { registerStudentSchema } from "@/schemas/registerstudent.schema";
+import { publicRegistrationSchema } from "@/schemas/public-registration.schema";
 import { registerCivilServantSchema } from "@/schemas/registercivilservant";
 import { PasswordRecoveryController } from "@/controllers/PasswordRecoveryController";
 import { PasswordRecoveryService } from "@/services/PasswordRecoveryService";
@@ -19,8 +19,8 @@ const passwordRecoveryController = new PasswordRecoveryController(
 
 authRoutes.post(
   "/register",
-  validate(registerStudentSchema),
-  authController.registerStudent
+  validate(publicRegistrationSchema),
+  authController.registerPublic
 );
 
 authRoutes.post(

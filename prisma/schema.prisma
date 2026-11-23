@@ -13,31 +13,31 @@ model User {
   passwordHash            String               @map("password_hash")
   createdAt               DateTime             @default(now())
   updatedAt               DateTime             @updatedAt
-  academicTitle           String
-  address                 String
+  academicTitle           String?
+  address                 String?
   bloodType               String?
-  cpf                     String               @unique
-  dateOfBirth             DateTime
-  educationLevel          String
-  electoralSection        String
-  electoralZone           String
+  cpf                     String?              @unique
+  dateOfBirth             DateTime?
+  educationLevel          String?
+  electoralSection        String?
+  electoralZone           String?
   fatherName              String?
-  identityNumber          String               @unique
-  issueDate               DateTime
-  issuingAgency           String
-  issuingState            String
-  maritalStatus           String
+  identityNumber          String?              @unique
+  issueDate               DateTime?
+  issuingAgency           String?
+  issuingState            String?
+  maritalStatus           String?
   motherName              String?
-  numberOfDependents      Int
-  personalPhones          String[]
-  pisPasep                String               @unique
-  placeOfBirth            String
-  raceEthnicity           String
-  registrationName        String
+  numberOfDependents      Int?
+  personalPhones          String[]             @default([])
+  pisPasep                String?              @unique
+  placeOfBirth            String?
+  raceEthnicity           String?
+  registrationName        String?
   rhFactor                String?
-  sex                     String
-  voterRegistrationNumber String               @unique
-  voterRegistrationState  String
+  sex                     String?
+  voterRegistrationNumber String?              @unique
+  voterRegistrationState  String?
   student                 Student?
   civilServant            CivilServant?
   roles                   UserRole[]

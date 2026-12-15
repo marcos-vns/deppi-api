@@ -6,7 +6,7 @@ export async function AuthMiddleware(
   res: Response,
   next: NextFunction
 ) {
-    const authHeader = req.headers.authorization;
+  const authHeader = req.headers.authorization;
 
   if (!authHeader) {
     return res.status(401).json({
@@ -14,22 +14,38 @@ export async function AuthMiddleware(
     });
   }
 
-  const [, token] = authHeader.split(" ");
+  const parts = authHeader.split(" ");
 
-  if (!token) {
+  if (parts.length !== 2) {
     return res.status(401).json({
-      error: "Token não encontrado",
+      error: "Erro no formato do token",
     });
   }
 
-  const decoded = jwt.verify(
-    token,
-    process.env.JWT_SECRET!
-  ) as { sub: string };
+  const [scheme, token] = parts;
 
-  req.user = {
-    id: decoded.sub,
-  };
+  if (!/^Bearer$/i.test(scheme) || !token || token === "undefined" || token === "null") {
+    return res.status(401).json({
+      error: "Token inválido ou malformado",
+    });
+  }
 
-  next();
+  try {
+    const cleanToken = token.replace(/^"|"$/g, "");
+
+    const decoded = jwt.verify(
+      cleanToken,
+      process.env.JWT_SECRET!
+    ) as { sub: string };
+
+    req.user = {
+      id: decoded.sub,
+    };
+
+    return next();
+  } catch (err) {
+    return res.status(401).json({
+      error: "Token inválido ou expirado",
+    });
+  }
 }

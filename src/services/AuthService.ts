@@ -2,81 +2,29 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 import { RegisterData } from "../model/Auth";
-import { RegisterStudentDto } from "@/model/RegisterStudentDto";
+import type { PublicRegistrationDto } from "@/schemas/public-registration.schema";
 import { RegisterCivilServantDto } from "@/model/RegisterCivilServantDto";
 
 export class AuthService {
 
-  async registerStudent(student: RegisterStudentDto) {
+  async registerPublic({ name, email, password }: PublicRegistrationDto) {
+    const passwordHash = await bcrypt.hash(password, 10);
 
-    const userAlreadyExists = await prisma.user.findUnique({
-      where: {
-        email: student.email
-      }
-    });
-
-    if (userAlreadyExists) {
-      throw new Error("Usuário já existe");
-    }
-
-    const passwordHash = await bcrypt.hash(student.password, 10);
-
-    const user = await prisma.user.create({
+    return prisma.user.create({
       data: {
-        name: student.name,
-        email: student.email,
+        name,
+        email,
         passwordHash,
-        personalPhones: student.personalPhones,
-        cpf: student.cpf,
-        registrationName: student.registrationName,
-        dateOfBirth: new Date(student.dateOfBirth),
-        maritalStatus: student.maritalStatus,
-        placeOfBirth: student.placeOfBirth,
-        sex: student.sex,
-        bloodType: student.bloodType,
-        rhFactor: student.rhFactor,
-        numberOfDependents: student.numberOfDependents,
-        raceEthnicity: student.raceEthnicity,
-        fatherName: student.fatherName,
-        motherName: student.motherName,
-        pisPasep: student.pisPasep,
-        academicTitle: student.academicTitle,
-        educationLevel: student.educationLevel,
-        address: student.address,
-        identityNumber: student.identityNumber,
-        issuingAgency: student.issuingAgency,
-        issuingState: student.issuingState,
-        issueDate: new Date(student.issueDate),
-        voterRegistrationNumber: student.voterRegistrationNumber,
-        electoralZone: student.electoralZone,
-        electoralSection: student.electoralSection,
-        voterRegistrationState: student.voterRegistrationState,
-
-        student: {
-          create: {
-            socialName: student.socialName,
-            occupation: student.occupation,
-            perCapitaIncome: student.perCapitaIncome
-          }
-        },
-
         roles: {
           create: {
             role: {
-              connect: {
-                slug: "ALUNO"
-              }
-            }
-          }
-        }
-      }
+              connect: { slug: "ALUNO" },
+            },
+          },
+        },
+      },
+      select: { id: true, name: true, email: true },
     });
-
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email
-    };
   }
 
   async registerCivilServant(civilServant: RegisterCivilServantDto, role: string) {

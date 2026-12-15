@@ -1,21 +1,33 @@
 import { Request, Response } from "express";
+import { Prisma } from "@prisma/client";
 import { AuthService } from "../services/AuthService";
 import { prisma } from "../lib/prisma";
-import { RegisterStudentDto } from "@/model/RegisterStudentDto";
+import type { PublicRegistrationDto } from "@/schemas/public-registration.schema";
 import { RegisterCivilServantDto } from "@/model/RegisterCivilServantDto";
 import { string } from "zod";
 
 export class AuthController {
 
-  async registerStudent(request: Request, response: Response) {
-
-    const student: RegisterStudentDto = request.body;
-
+  async registerPublic(request: Request, response: Response) {
+    const registration: PublicRegistrationDto = request.body;
     const authService = new AuthService();
 
-    const user = await authService.registerStudent(student);
+    try {
+      const user = await authService.registerPublic(registration);
+      return response.status(201).json(user);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError) {
+        if (error.code === "P2002") {
+          return response.status(409).json({ message: "E-mail já cadastrado" });
+        }
 
-    return response.status(201).json(user);
+        if (error.code === "P2025" || error.code === "P2018") {
+          return response.status(500).json({ message: "Cadastro público indisponível" });
+        }
+      }
+
+      throw error;
+    }
   }
 
   async registerCivilServant(request: Request, response: Response, role: string) {
